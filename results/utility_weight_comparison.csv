@@ -1,0 +1,6 @@
+Configuration,Readiness Weight,Stress Weight,Time Weight,Intensive Study,Light Review,Rest Day
+Baseline,100,30,2,60,4,0
+Higher Stress Penalty,100,40,2,60,4,0
+Higher Time Cost,100,30,3,16,48,0
+Balanced,100,40,3,0,16,48
+Wellbeing Focused,100,50,3,0,16,48

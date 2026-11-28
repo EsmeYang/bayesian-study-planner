@@ -4,8 +4,8 @@
 ![pgmpy](https://img.shields.io/badge/pgmpy-Bayesian%20Network-orange)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-red)
 ![Google Calendar](https://img.shields.io/badge/Google%20Calendar-API-4285F4)
-![Tests](https://img.shields.io/badge/Tests-33%20Passed-brightgreen)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+![Tests](https://img.shields.io/badge/Tests-54%20Passed-brightgreen)
+![Status](https://img.shields.io/badge/Status-Evaluated-brightgreen)
 
 A personalized study planning and decision-support system that combines Bayesian inference, expected utility theory, and Google Calendar integration to help students make informed study decisions.
 
@@ -30,7 +30,26 @@ The system provides an interactive Streamlit interface where students can enter 
 - Balance academic preparation, stress risk, and study time.
 - Provide an interactive and accessible user interface.
 - Integrate study recommendations with Google Calendar.
-- Evaluate system behavior through automated testing and student scenario simulations.
+- Evaluate model behavior through systematic experiments and automated testing.
+- Identify model limitations and opportunities for future improvement.
+
+### Project Highlights
+
+| Metric | Result |
+|---|---:|
+| Bayesian Network Variables | 8 |
+| Directed Edges | 8 |
+| Conditional Probability Distributions | 8 |
+| Student Input Variables | 6 |
+| Available Study Actions | 3 |
+| Exhaustively Evaluated Student Profiles | 64 |
+| Baseline Action Utility Evaluations | 192 |
+| Utility Weight Configurations | 5 |
+| Utility Weight Experiment Evaluations | 960 |
+| Representative Student Scenarios | 3 |
+| Automated Tests Passed | 54 |
+| Automated Test Failures | 0 |
+| Live Google Calendar Integration | Verified |
 
 ---
 
@@ -43,16 +62,21 @@ The system provides an interactive Streamlit interface where students can enter 
 | Expected Utility | Evaluates alternative study actions based on projected benefits and costs. |
 | Personalized Recommendations | Selects the study action with the highest expected utility. |
 | Scenario Simulation | Provides three predefined student profiles for comparison and demonstration. |
-| Interactive Web Application | Allows users to configure student profiles and visualize recommendations using Streamlit. |
+| Custom Student Profiles | Allows users to manually configure all six input variables. |
+| Interactive Web Application | Allows users to visualize predictions and recommendations using Streamlit. |
 | Google Calendar Integration | Creates study sessions through Google Calendar API and OAuth 2.0. |
 | User Confirmation | Requires explicit confirmation before creating calendar events. |
-| Automated Testing | Includes 33 passing tests covering the core model, inference, decision logic, calendar event generation, and scenarios. |
+| Sensitivity Analysis | Examines the effects of individual input variables on predicted outcomes. |
+| Exhaustive Evaluation | Evaluates all 64 possible complete student profiles. |
+| Utility Weight Analysis | Compares recommendation distributions across five utility configurations. |
+| Experimental Visualization | Generates reproducible charts and CSV results. |
+| Automated Testing | Includes 54 passing tests covering modeling, inference, decision logic, calendar event generation, scenarios, and evaluation procedures. |
 
 ---
 
 ## 3. System Architecture
 
-The system follows a modular architecture that separates probabilistic modeling, inference, decision-making, user interaction, and external service integration.
+The system follows a modular architecture that separates probabilistic modeling, inference, decision-making, user interaction, evaluation, and external service integration.
 
 ```mermaid
 flowchart TD
@@ -88,9 +112,12 @@ flowchart TD
 | `decision.py` | Calculates expected utility and recommends study actions. |
 | `calendar_integration.py` | Handles event generation, OAuth authentication, and Google Calendar API requests. |
 | `scenarios.py` | Defines reusable student profiles for scenario simulation. |
+| `evaluation.py` | Performs sensitivity analysis and exhaustive evaluation of all 64 student profiles. |
+| `utility_experiment.py` | Evaluates the sensitivity of recommendations to different utility weights. |
+| `scenario_evaluation.py` | Compares predictions and recommendations across representative student scenarios. |
 | `app.py` | Provides the interactive Streamlit interface and integrates the system components. |
 
-This separation improves maintainability, testability, and extensibility.
+This separation improves maintainability, testability, reproducibility, and extensibility.
 
 ---
 
@@ -189,6 +216,8 @@ Stress Risk is modeled using the following conditional probabilities:
 
 All conditional probability distributions are validated to ensure that their probabilities sum to one.
 
+For additional information, see the [Bayesian Network Design Documentation](docs/network_design.md).
+
 ---
 
 ## 5. Bayesian Inference
@@ -221,11 +250,9 @@ student = {
 python -m src.inference
 ```
 
-Example output:
+The example student profile produces the following predictions:
 
 ```text
-Student Prediction
-------------------
 Exam readiness (High): 15.00%
 Stress risk (High): 90.00%
 ```
@@ -253,7 +280,7 @@ Unobserved variables are handled probabilistically through the Bayesian Network 
 
 ## 6. Expected Utility and Decision Making
 
-BayesStudy extends probabilistic inference into a decision-support system using expected utility theory.
+BayesStudy extends probabilistic inference into a decision-support system using an expected utility approach.
 
 Instead of only predicting a student's academic condition, the system evaluates alternative study actions and selects the action with the highest estimated utility.
 
@@ -273,7 +300,7 @@ The current prototype uses manually defined adjustments to estimate the potentia
 |---|---:|---:|---:|
 | Intensive Study | +0.25 | +0.15 | 5 |
 | Light Review | +0.10 | +0.02 | 1 |
-| Rest Day | 0.00 | -0.20 | 0 |
+| Rest Day | 0.00 | −0.20 | 0 |
 
 Adjusted probabilities are restricted to the interval [0, 1].
 
@@ -284,24 +311,33 @@ These adjustments are separate from the original Bayesian Network. They represen
 The decision model combines projected exam readiness, projected stress risk, and study duration.
 
 ```math
-EU(a)=100P(R=\text{High}\mid e,a)-30P(S=\text{High}\mid e,a)-2h(a)
+EU(a)=100R_a-30S_a-2H_a
 ```
 
 Where:
 
 - `a` represents a possible study action.
-- `e` represents the observed student evidence.
-- `R` represents Exam Readiness.
-- `S` represents Stress Risk.
-- `h(a)` represents the study duration in hours.
+- `R_a` represents projected exam readiness after action a.
+- `S_a` represents projected stress risk after action a.
+- `H_a` represents the study duration in hours.
+
+The projected probabilities are calculated as:
+
+```math
+R_a=\operatorname{clip}(R+\Delta R_a,0,1)
+```
+
+```math
+S_a=\operatorname{clip}(S+\Delta S_a,0,1)
+```
 
 The utility weights are defined as follows:
 
 | Factor | Weight | Purpose |
 |---|---:|---|
 | Exam Readiness | +100 | Rewards improved academic preparation. |
-| Stress Risk | -30 | Penalizes elevated stress risk. |
-| Study Duration | -2 per hour | Represents the time and effort required by an action. |
+| Stress Risk | −30 | Penalizes elevated stress risk. |
+| Study Duration | −2 per hour | Represents the time and effort required by an action. |
 
 The action with the highest expected utility is selected.
 
@@ -310,6 +346,8 @@ a^*=\arg\max_a EU(a)
 ```
 
 Expected utility values are relative decision scores, not probabilities. Therefore, negative utility values are valid.
+
+The utility function can be interpreted as the expected value of an additive utility model under the specified projected probabilities and fixed study duration.
 
 ### 6.4 Running the Decision Model
 
@@ -330,6 +368,23 @@ Recommended action: Intensive Study
 ```
 
 In this example, Intensive Study produces the highest expected utility under the specified model assumptions.
+
+### 6.5 Programmatic Usage
+
+```python
+from src.decision import recommend_study_action
+from src.scenarios import get_scenario
+
+student = get_scenario("Well-Prepared Student")
+
+result = recommend_study_action(student)
+
+print(result["prediction"])
+print(result["recommendation"])
+print(result["all_actions"])
+```
+
+The recommendation function returns the Bayesian predictions, the selected action, and the utility evaluations of all available actions.
 
 ---
 
@@ -410,9 +465,9 @@ token.json
 client_secret*.json
 ```
 
-These files are excluded from version control through `.gitignore`.
+These authentication files must be excluded from version control through `.gitignore`.
 
-Never upload OAuth credentials or access tokens to a public repository.
+Never upload OAuth credentials, access tokens, or refresh tokens to a public repository.
 
 ### 7.4 Running Calendar Integration
 
@@ -443,10 +498,19 @@ Successful API response:
 
 ```text
 Google Calendar event created successfully!
-Event link: https://www.google.com/calendar/event?...
 ```
 
+### 7.5 Live Integration Verification
+
 The command-line OAuth authentication and calendar event creation workflow has been successfully tested using a real Google Calendar account.
+
+A subsequent integration test successfully created a one-hour BayesStudy Light Review event on November 29, 2026.
+
+The event appeared in Google Calendar with the expected title, start time, end time, and description.
+
+![Successful Google Calendar Integration](docs/screenshots/calendar_success.png)
+
+This demonstrates that BayesStudy can translate a model-generated study recommendation into an actual scheduled calendar event.
 
 ---
 
@@ -469,6 +533,8 @@ Users can configure the following input variables:
 
 Users can either configure a custom student profile or select a predefined scenario.
 
+![Custom Student Profile](docs/screenshots/custom_student.png)
+
 ### 8.2 Bayesian Prediction Dashboard
 
 The dashboard displays:
@@ -482,7 +548,7 @@ The dashboard displays:
 The application provides:
 
 - A bar chart comparing the expected utility of all available study actions.
-- A table containing projected exam readiness.
+- Projected exam readiness.
 - Projected stress risk.
 - Study duration.
 - Expected utility scores.
@@ -498,6 +564,8 @@ The system displays:
 - Expected utility score.
 - A short explanation of the recommendation.
 
+![Personalized Study Recommendation](docs/screenshots/well_prepared_student.png)
+
 ### 8.5 Interactive Calendar Scheduling
 
 Users can select a study date and start time directly within the application.
@@ -506,16 +574,15 @@ The application generates a calendar event preview based on the recommended stud
 
 The Google Calendar submission button requires explicit user confirmation.
 
-The application also includes checks for past start times and repeated submission of the currently scheduled session within the active Streamlit session.
+![Calendar Event Preview](docs/screenshots/calendar_preview.png)
+
+The current prototype does not guarantee conflict-free scheduling. Users should review their existing calendar commitments before creating a study session.
 
 ### 8.6 Model Transparency
 
-An expandable information section explains:
+The application presents information about the Bayesian Network, expected utility function, and underlying model assumptions.
 
-- The Bayesian Network architecture.
-- The expected utility function.
-- The manually defined model assumptions.
-- The limitations of the current prototype.
+The system is intended to provide transparent decision support rather than definitive academic or mental health assessments.
 
 ---
 
@@ -523,7 +590,7 @@ An expandable information section explains:
 
 BayesStudy includes three predefined student scenarios to demonstrate how different academic conditions affect predictions and study recommendations.
 
-### Scenario 1 — Struggling Student
+### 9.1 Scenario 1 — Struggling Student
 
 | Input | Value |
 |---|---|
@@ -534,13 +601,23 @@ BayesStudy includes three predefined student scenarios to demonstrate how differ
 | Stress | High |
 | Days Until Exam | Near |
 
-Expected behavior:
+Observed results:
 
-- Relatively low exam readiness.
-- High stress risk.
-- Recommendation: Intensive Study.
+| Output | Result |
+|---|---|
+| Exam Readiness | 15% |
+| Stress Risk | 90% |
+| Recommended Action | Intensive Study |
+| Study Duration | 5 hours |
+| Expected Utility | 0.00 |
 
-### Scenario 2 — Average Student
+![Struggling Student Scenario](docs/screenshots/struggling_student.png)
+
+The model identifies a student with low readiness and high stress risk.
+
+Intensive Study achieves the highest utility under the baseline assumptions. However, recommending a five-hour study session to a highly stressed student highlights an important limitation of the current decision model.
+
+### 9.2 Scenario 2 — Average Student
 
 | Input | Value |
 |---|---|
@@ -551,13 +628,21 @@ Expected behavior:
 | Stress | Low |
 | Days Until Exam | Far |
 
-Expected behavior:
+Observed results:
 
-- Moderate exam readiness.
-- Relatively low stress risk.
-- A recommendation based on the comparison of all three expected utility scores.
+| Output | Result |
+|---|---|
+| Exam Readiness | 55% |
+| Stress Risk | 10% |
+| Recommended Action | Intensive Study |
+| Study Duration | 5 hours |
+| Expected Utility | 62.50 |
 
-### Scenario 3 — Well-Prepared Student
+![Average Student Scenario](docs/screenshots/average_student.png)
+
+The student has moderate predicted readiness and relatively low stress risk. Under the baseline utility function, Intensive Study provides the highest estimated utility.
+
+### 9.3 Scenario 3 — Well-Prepared Student
 
 | Input | Value |
 |---|---|
@@ -568,17 +653,31 @@ Expected behavior:
 | Stress | Low |
 | Days Until Exam | Far |
 
-Expected behavior:
+Observed results:
 
-- High exam readiness.
-- Relatively low stress risk.
-- Recommendation: Light Review.
+| Output | Result |
+|---|---|
+| Exam Readiness | 90% |
+| Stress Risk | 10% |
+| Recommended Action | Light Review |
+| Study Duration | 1 hour |
+| Expected Utility | 94.40 |
 
-### Scenario Evaluation
+![Well-Prepared Student Scenario](docs/screenshots/well_prepared_student.png)
 
-The predefined scenarios demonstrate the system's ability to generate different predictions and recommendations based on student characteristics.
+Because the student's initial readiness is already high, additional intensive study provides limited modeled benefit while introducing greater stress and time costs.
 
-They also provide reproducible examples for automated testing, system evaluation, and project demonstrations.
+The model therefore recommends a shorter review session.
+
+### 9.4 Scenario Comparison
+
+| Scenario | Exam Readiness | Stress Risk | Recommendation |
+|---|---:|---:|---|
+| Struggling Student | 15% | 90% | Intensive Study |
+| Average Student | 55% | 10% | Intensive Study |
+| Well-Prepared Student | 90% | 10% | Light Review |
+
+The predefined scenarios provide reproducible examples for automated testing, system evaluation, and project demonstrations.
 
 These scenarios are synthetic examples and should not be interpreted as empirical evidence of real-world educational effectiveness.
 
@@ -591,12 +690,15 @@ These scenarios are synthetic examples and should not be interpreted as empirica
 | Python 3.12 | Core application development. |
 | pgmpy | Bayesian Network construction and probabilistic inference. |
 | NumPy | Numerical computation and probability manipulation. |
-| pandas | Tabular data processing and visualization preparation. |
+| pandas | Tabular data processing and experimental result management. |
+| Matplotlib | Experimental data visualization and evaluation charts. |
 | Streamlit | Interactive web application development. |
 | Google Calendar API | External calendar event scheduling. |
 | OAuth 2.0 | Secure user authorization. |
-| pytest | Automated testing. |
+| Google API Python Client | Communication with Google Calendar services. |
+| pytest | Automated software testing. |
 | Git and GitHub | Version control and project documentation. |
+| Markdown | Technical documentation and evaluation reporting. |
 
 ---
 
@@ -604,7 +706,6 @@ These scenarios are synthetic examples and should not be interpreted as empirica
 
 ```text
 bayesian-study-planner/
-│
 ├── app.py
 ├── README.md
 ├── requirements.txt
@@ -616,17 +717,46 @@ bayesian-study-planner/
 │   ├── inference.py
 │   ├── decision.py
 │   ├── calendar_integration.py
-│   └── scenarios.py
+│   ├── scenarios.py
+│   ├── evaluation.py
+│   ├── utility_experiment.py
+│   └── scenario_evaluation.py
 │
 ├── tests/
 │   ├── test_bayesian_model.py
 │   ├── test_inference.py
 │   ├── test_decision.py
 │   ├── test_calendar_integration.py
-│   └── test_scenarios.py
+│   ├── test_scenarios.py
+│   ├── test_evaluation.py
+│   └── test_scenario_evaluation.py
 │
-└── docs/
-    └── network_design.md
+├── docs/
+│   ├── network_design.md
+│   ├── evaluation_report.md
+│   └── screenshots/
+│       ├── average_student.png
+│       ├── calendar_preview.png
+│       ├── calendar_success.png
+│       ├── custom_student.png
+│       ├── pytest_results.png
+│       ├── struggling_student.png
+│       └── well_prepared_student.png
+│
+└── results/
+    ├── baseline/
+    │   ├── decision_original.txt
+    │   ├── exhaustive_evaluation.csv
+    │   └── recommendation_distribution.png
+    ├── sensitivity_analysis.csv
+    ├── sensitivity_analysis.png
+    ├── exhaustive_evaluation.csv
+    ├── recommendation_distribution.png
+    ├── utility_weight_comparison.csv
+    ├── utility_weight_comparison.png
+    ├── scenario_evaluation.csv
+    ├── scenario_comparison.png
+    └── scenario_utilities.png
 ```
 
 Local-only authentication files:
@@ -636,7 +766,7 @@ credentials.json
 token.json
 ```
 
-These files are not included in the public repository.
+These files must not be included in the public repository.
 
 ---
 
@@ -679,7 +809,7 @@ Google Calendar integration requires a locally configured OAuth client.
 
 Follow the Google Cloud configuration instructions in Section 7.
 
-The Bayesian prediction, expected utility, and scenario simulation features can be used without authorizing Google Calendar access.
+The Bayesian prediction, expected utility, scenario simulation, and evaluation features can be used without authorizing Google Calendar access.
 
 ---
 
@@ -734,25 +864,244 @@ To stop the local Streamlit server, press `Ctrl + C` in the terminal.
 
 ---
 
-## 14. Automated Testing
+## 14. Model Evaluation
 
-The project uses `pytest` to validate the correctness of its core components.
+BayesStudy includes a systematic evaluation framework to examine model behavior, decision sensitivity, and software correctness.
 
-### Run All Tests
+The evaluation consists of four main experimental components:
+
+1. Bayesian Network sensitivity analysis.
+2. Exhaustive evaluation of all complete student input combinations.
+3. Utility weight sensitivity analysis.
+4. Representative student scenario evaluation.
+
+The complete evaluation methodology, results, interpretations, and limitations are available in the [Evaluation Report](docs/evaluation_report.md).
+
+### 14.1 Bayesian Network Sensitivity Analysis
+
+A one-variable-at-a-time sensitivity analysis evaluates how each of the six input variables influences predicted exam readiness and stress risk.
+
+The baseline profile consists of:
+
+- Three easy concepts.
+- Low mastery.
+- Low stress.
+- An exam that is not imminent.
+
+The baseline predicted exam readiness is 65%, and the baseline predicted stress risk is 10%.
+
+Each input variable is changed independently while the other variables remain constant.
+
+| Variable | State Change | Readiness Change | Stress Risk Change |
+|---|---|---:|---:|
+| Concept1Difficulty | Easy → Hard | −10 pp | 0 pp |
+| Concept2Difficulty | Easy → Hard | −10 pp | 0 pp |
+| Concept3Difficulty | Easy → Hard | −10 pp | 0 pp |
+| Mastery | Low → High | +25 pp | 0 pp |
+| Stress | Low → High | −15 pp | +45 pp |
+| DaysUntilExam | Far → Near | −15 pp | +25 pp |
+
+*pp = percentage points.*
+
+![Bayesian Network Sensitivity Analysis](results/sensitivity_analysis.png)
+
+**Key findings:**
+
+- Mastery produces the largest positive change in predicted exam readiness.
+- Increasing concept difficulty reduces predicted readiness.
+- Higher stress reduces readiness and increases stress risk.
+- Greater exam proximity reduces readiness and increases stress risk.
+- Concept difficulty and mastery do not directly influence StressRisk in the current network.
+
+These results are consistent with the relationships encoded in the conditional probability distributions.
+
+They demonstrate internal model consistency rather than empirically established educational relationships.
+
+### 14.2 Exhaustive Evaluation
+
+Each of the six input variables has two possible states.
+
+The complete input space therefore contains:
+
+```math
+2^6=64
+```
+
+All 64 possible complete student profiles were evaluated.
+
+For each profile, the expected utilities of all three study actions were calculated.
+
+```math
+64\times3=192
+```
+
+This resulted in 192 baseline action utility evaluations.
+
+#### Recommendation Distribution
+
+| Recommended Action | Profiles | Percentage |
+|---|---:|---:|
+| Intensive Study | 60 | 93.75% |
+| Light Review | 4 | 6.25% |
+| Rest Day | 0 | 0.00% |
+| **Total** | **64** | **100%** |
+
+![Recommendation Distribution](results/recommendation_distribution.png)
+
+#### Predicted Probability Ranges
+
+| Prediction | Minimum | Maximum |
+|---|---:|---:|
+| Exam Readiness | 5% | 90% |
+| Stress Risk | 10% | 90% |
+
+The exhaustive evaluation confirmed that the model generates valid probabilities and action utilities for every supported complete input combination.
+
+However, the baseline decision model strongly favors Intensive Study.
+
+The readiness benefit assigned to Intensive Study generally outweighs its additional stress and time costs. Consequently, Rest Day is never selected under the baseline configuration.
+
+This finding identifies a limitation of the current utility assumptions rather than an implementation failure.
+
+The recommendation distribution represents equally enumerated input combinations, not the observed distribution of a real student population.
+
+### 14.3 Utility Weight Sensitivity Analysis
+
+To investigate the strong preference for Intensive Study, five utility configurations were evaluated.
+
+The readiness weight was held constant at 100, while the stress penalty and hourly time cost were varied.
+
+Each configuration was evaluated across all 64 student profiles and all three study actions.
+
+```math
+5\times64\times3=960
+```
+
+This resulted in 960 action utility evaluations within the weight comparison experiment.
+
+| Configuration | Readiness Weight | Stress Weight | Time Weight | Intensive Study | Light Review | Rest Day |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | 100 | 30 | 2 | 60 | 4 | 0 |
+| Higher Stress Penalty | 100 | 40 | 2 | 60 | 4 | 0 |
+| Higher Time Cost | 100 | 30 | 3 | 16 | 48 | 0 |
+| Balanced | 100 | 40 | 3 | 0 | 16 | 48 |
+| Wellbeing Focused | 100 | 50 | 3 | 0 | 16 | 48 |
+
+![Utility Weight Sensitivity Analysis](results/utility_weight_comparison.png)
+
+#### Key Findings
+
+- Increasing the stress penalty from 30 to 40 without changing the hourly time cost does not change the aggregate recommendation distribution.
+- Increasing the hourly time cost from 2 to 3 reduces Intensive Study recommendations from 60 to 16.
+- Increasing both the stress penalty and hourly time cost causes Rest Day to become the dominant recommendation.
+- None of the five tested configurations recommends all three actions across the evaluated input space.
+- The recommendation distribution is sensitive to the relative importance assigned to readiness, stress, and study time.
+
+#### Final Model Selection
+
+The original utility configuration is retained in the implemented application.
+
+Although alternative configurations produce different recommendation distributions, there is insufficient empirical evidence to establish that any alternative is more appropriate for real students.
+
+A more evenly distributed set of recommendations would not necessarily indicate a more effective decision model.
+
+Future versions could calibrate utility parameters using student feedback, observed learning outcomes, and individual preferences.
+
+### 14.4 Representative Student Scenario Evaluation
+
+The three predefined student scenarios were evaluated using the application's actual recommendation function.
+
+#### Prediction Results
+
+| Student Profile | Exam Readiness | Stress Risk |
+|---|---:|---:|
+| Struggling Student | 15% | 90% |
+| Average Student | 55% | 10% |
+| Well-Prepared Student | 90% | 10% |
+
+![Student Scenario Comparison](results/scenario_comparison.png)
+
+#### Expected Utility Results
+
+| Scenario | Intensive Study EU | Light Review EU | Rest Day EU | Recommendation |
+|---|---:|---:|---:|---|
+| Struggling Student | 0.00 | −4.60 | −6.00 | Intensive Study |
+| Average Student | 62.50 | 59.40 | 55.00 | Intensive Study |
+| Well-Prepared Student | 82.50 | 94.40 | 90.00 | Light Review |
+
+![Expected Utility by Scenario](results/scenario_utilities.png)
+
+The scenario evaluation demonstrates that the system can produce different predictions and recommendations based on student characteristics.
+
+It also highlights the importance of evaluating the assumptions underlying the recommendation mechanism.
+
+### 14.5 Reproducing the Experiments
+
+Run the following commands from the project root:
+
+```bash
+python -m src.evaluation
+python -m src.utility_experiment
+python -m src.scenario_evaluation
+```
+
+The experimental scripts generate CSV files and visualization charts in the `results/` directory.
+
+### 14.6 Generated Evaluation Artifacts
+
+| File | Description |
+|---|---|
+| `sensitivity_analysis.csv` | Input variable sensitivity results. |
+| `sensitivity_analysis.png` | Sensitivity analysis visualization. |
+| `exhaustive_evaluation.csv` | Results for all 64 complete student profiles. |
+| `recommendation_distribution.png` | Baseline recommendation distribution. |
+| `utility_weight_comparison.csv` | Results for five utility configurations. |
+| `utility_weight_comparison.png` | Utility weight comparison visualization. |
+| `scenario_evaluation.csv` | Representative student scenario results. |
+| `scenario_comparison.png` | Predicted probability comparison. |
+| `scenario_utilities.png` | Expected utility comparison. |
+
+The original decision model and baseline experimental results are preserved in the `results/baseline/` directory.
+
+### 14.7 Evaluation Summary
+
+The experiments demonstrate that BayesStudy operates consistently with its specified model assumptions.
+
+The evaluation also identifies meaningful limitations, particularly the sensitivity of recommendations to utility weights and the lack of empirical calibration.
+
+These experiments use synthetic student profiles and manually specified parameters. They do not establish real-world predictive accuracy or educational effectiveness.
+
+---
+
+## 15. Automated Testing
+
+The project uses `pytest` to validate the correctness of its core components and evaluation procedures.
+
+### 15.1 Run All Tests
 
 ```bash
 python -m pytest -v
 ```
 
-### Current Test Results
+For a more concise test summary:
 
-```text
-33 passed
+```bash
+python -m pytest -q
 ```
 
-All 33 implemented automated tests passed during Week 12 development.
+### 15.2 Current Test Results
 
-### Test Coverage by Component
+```text
+54 passed, 1 warning
+```
+
+All 54 implemented automated tests passed during Week 13 development.
+
+![Automated Testing Results](docs/screenshots/pytest_results.png)
+
+The warning is related to a deprecated component in the `pgmpy` dependency and did not cause any test failures.
+
+### 15.3 Test Coverage by Component
 
 | Component | Number of Tests | Status |
 |---|---:|---|
@@ -761,9 +1110,12 @@ All 33 implemented automated tests passed during Week 12 development.
 | Expected Utility and Decision Making | 7 | Passed |
 | Calendar Event Generation | 6 | Passed |
 | Student Scenario Simulation | 8 | Passed |
-| **Total** | **33** | **Passed** |
+| Sensitivity Analysis | 7 | Passed |
+| Exhaustive Evaluation | 8 | Passed |
+| Scenario Evaluation | 6 | Passed |
+| **Total** | **54** | **Passed** |
 
-### 14.1 Bayesian Network Testing
+### 15.4 Bayesian Network Testing
 
 Tests verify:
 
@@ -775,7 +1127,7 @@ Tests verify:
 - Parent relationships for Exam Readiness.
 - Parent relationships for Stress Risk.
 
-### 14.2 Bayesian Inference Testing
+### 15.5 Bayesian Inference Testing
 
 Tests verify:
 
@@ -785,7 +1137,7 @@ Tests verify:
 - Correct predictions for a fully observed student profile.
 - Support for partial evidence.
 
-### 14.3 Expected Utility Testing
+### 15.6 Expected Utility Testing
 
 Tests verify:
 
@@ -797,7 +1149,7 @@ Tests verify:
 - Selection of the highest-utility recommendation.
 - Return of all available action evaluations.
 
-### 14.4 Calendar Integration Testing
+### 15.7 Calendar Integration Testing
 
 Tests verify:
 
@@ -812,7 +1164,7 @@ These automated tests validate event generation without making live Google Calen
 
 OAuth authentication and actual calendar event creation are evaluated separately through manual integration testing.
 
-### 14.5 Scenario Simulation Testing
+### 15.8 Scenario Simulation Testing
 
 Tests verify:
 
@@ -825,11 +1177,53 @@ Tests verify:
 - Higher readiness for the Well-Prepared Student compared with the Struggling Student.
 - Successful recommendation generation for all predefined scenarios.
 
-The passing test count demonstrates that the implemented test cases succeeded. It does not represent measured code coverage or guarantee the absence of all defects.
+### 15.9 Sensitivity Analysis Testing
+
+Tests verify:
+
+- Evaluation of all six input variables.
+- Positive effect of mastery on predicted readiness.
+- Negative effect of stress on predicted readiness.
+- Positive effect of stress on predicted stress risk.
+- Increased stress risk when the exam is near.
+- Valid probability bounds.
+- Preservation of the original baseline profile.
+
+### 15.10 Exhaustive Evaluation Testing
+
+Tests verify:
+
+- Evaluation of all 64 complete student profiles.
+- Absence of duplicate input profiles.
+- Valid prediction probability bounds.
+- Valid recommended study actions.
+- Selection of the highest calculated utility.
+- Availability of different recommendations across the input space.
+- Absence of missing evaluation values.
+- Finite utility scores.
+
+### 15.11 Scenario Evaluation Testing
+
+Tests verify:
+
+- Evaluation of all three predefined scenarios.
+- Unique scenario names.
+- Valid prediction probability bounds.
+- Selection of the highest calculated utility.
+- Consistency between recommended actions and study durations.
+- Absence of missing evaluation values.
+
+### 15.12 Testing Limitations
+
+The passing test count demonstrates that the implemented test cases succeeded.
+
+It does not represent measured code coverage, guarantee the absence of all defects, or establish the empirical accuracy of the Bayesian model.
+
+The utility weight comparison is evaluated through reproducible experimental execution rather than a dedicated automated test module.
 
 ---
 
-## 15. Learning Analytics and Educational Applications
+## 16. Learning Analytics and Educational Applications
 
 BayesStudy demonstrates how Learning Analytics techniques can support personalized academic decision-making.
 
@@ -847,7 +1241,7 @@ Expected utility theory provides a structured approach to comparing alternative 
 
 Different student profiles can generate different predictions and recommendations, allowing the system to adapt its output to individual academic situations.
 
-Potential educational applications include:
+### Potential Educational Applications
 
 - Personalized study planning.
 - Examination preparation support.
@@ -856,57 +1250,77 @@ Potential educational applications include:
 - Exploration of relationships between mastery, difficulty, and stress.
 - Educational decision-support system prototypes.
 
-BayesStudy is intended as a learning analytics prototype rather than a validated academic or mental health assessment tool.
+BayesStudy is intended as a Learning Analytics prototype rather than a validated academic or mental health assessment tool.
 
 ---
 
-## 16. Model Assumptions and Limitations
+## 17. Model Assumptions and Limitations
 
 The current implementation has several limitations.
 
-### Manually Defined Probabilities
+### 17.1 Manually Defined Probabilities
 
 The Bayesian Network uses handcrafted prior and conditional probability distributions rather than probabilities estimated from real student data.
 
-### Simplified Student Representation
+The resulting probabilities should be interpreted as prototype model estimates rather than calibrated predictions.
+
+### 17.2 Simplified Student Representation
 
 The model represents mastery, stress, concept difficulty, and exam proximity using binary states.
 
 Real student characteristics are more complex and may require additional variables or continuous measurements.
 
-### Hypothetical Action Effects
+### 17.3 Hypothetical Action Effects
 
 The effects of Intensive Study, Light Review, and Rest Day are represented through manually defined probability adjustments.
 
 These effects have not been established through controlled educational experiments.
 
-### Fixed Utility Weights
+### 17.4 Fixed Utility Weights
 
 The utility function uses fixed weights for readiness, stress risk, and study duration.
 
 Different students may have different preferences and priorities.
 
-### Limited Personalization
+The utility weight experiment demonstrates that changing these weights can substantially alter the recommendation distribution.
+
+### 17.5 Recommendation Imbalance
+
+Under the baseline utility configuration, Intensive Study is recommended for 60 of the 64 complete student profiles.
+
+Rest Day is never selected.
+
+This highlights the need for future utility calibration and stronger consideration of student wellbeing.
+
+In particular, a high-stress student should not automatically be encouraged to undertake an intensive study session without considering individual circumstances.
+
+### 17.6 Limited Personalization
 
 Personalization is currently based on user-provided student characteristics rather than historical learning behavior or continuously updated student records.
 
-### Calendar Scheduling Limitations
+### 17.7 Static Bayesian Model
 
-The application does not automatically detect scheduling conflicts or optimize study sessions across multiple days.
+The current Bayesian Network represents a student's state at a particular point in time.
+
+It does not automatically update its parameters based on previous study sessions or observed learning outcomes.
+
+### 17.8 Calendar Scheduling Limitations
+
+The application does not automatically guarantee conflict-free scheduling or optimize study sessions across multiple days.
 
 Calendar submission requires user authorization and an available Google Calendar connection.
 
-Duplicate-event protection is limited to the current application session and is not a persistent scheduling guarantee.
+Persistent duplicate-event prevention and comprehensive calendar availability checking remain opportunities for future improvement.
 
-### Evaluation Limitations
+### 17.9 Evaluation Limitations
 
-The system has been evaluated through automated tests, synthetic student scenarios, and manual integration testing.
+The system has been evaluated through automated tests, synthetic student scenarios, exhaustive input enumeration, sensitivity analysis, and manual integration testing.
 
-Further evaluation using real student data would be required to assess predictive accuracy and educational effectiveness.
+Further evaluation using real student data would be required to assess predictive accuracy, usability, and educational effectiveness.
 
 ---
 
-## 17. Development Roadmap
+## 18. Development Roadmap
 
 | Week | Milestone | Status |
 |---|---|---|
@@ -914,45 +1328,96 @@ Further evaluation using real student data would be required to assess predictiv
 | Week 9 | Variable Elimination and probabilistic inference | Completed |
 | Week 10 | Expected utility and personalized study recommendations | Completed |
 | Week 11 | Google Calendar API and OAuth integration | Completed |
-| Week 12 | Streamlit interface and student scenario simulation | Implemented — Automated tests passed |
-| Week 13 | System evaluation, sensitivity analysis, and final presentation preparation | Planned |
+| Week 12 | Streamlit interface and student scenario simulation | Completed |
+| Week 13 | Model evaluation, system testing, and presentation preparation | In Progress |
 | Week 14 | Final documentation, project refinement, and submission | Planned |
 
 ### Current Development Status
 
-The core Bayesian inference, decision-making, scenario simulation, calendar integration, and interactive web application have been implemented.
+The core Bayesian inference engine, expected utility decision model, student scenario simulation, Google Calendar integration, and interactive Streamlit application have been implemented.
 
-All 33 automated tests currently pass.
+Completed evaluation and testing activities include:
 
-The next development stage focuses on completing end-to-end verification, evaluating system behavior, analyzing model sensitivity, and preparing the final project presentation and documentation.
+- Sensitivity analysis of all six input variables.
+- Exhaustive evaluation of all 64 complete student profiles.
+- 192 baseline action utility evaluations.
+- Five utility weight configurations and 960 action utility evaluations.
+- Three representative student scenario evaluations.
+- Live Google Calendar event creation.
+- 54 passing automated tests.
+- Five experimental visualization charts.
+- Four experimental CSV datasets.
+- Seven application and testing screenshots.
+- A comprehensive evaluation report.
+
+The remaining development tasks focus on final presentation preparation, documentation review, and project submission.
 
 ---
 
-## 18. Future Improvements
+## 19. Future Improvements
 
 Potential future extensions include:
 
-- Learning Bayesian Network parameters from real educational datasets.
-- Introducing more detailed mastery and stress levels.
-- Allowing students to customize utility weights.
-- Performing sensitivity analysis on probability distributions and decision parameters.
-- Incorporating historical learning behavior.
-- Supporting multiple courses and examinations.
-- Automatically detecting calendar scheduling conflicts.
-- Generating multi-day personalized study schedules.
-- Improving persistent duplicate-event prevention.
-- Expanding automated testing to cover the Streamlit interface and mocked Google Calendar API interactions.
-- Evaluating recommendation quality through user studies.
+### Data-Driven Bayesian Modeling
+
+- Learn Bayesian Network parameters from anonymized educational datasets.
+- Introduce more detailed mastery and stress levels.
+- Incorporate additional variables such as fatigue, learning strategies, and available study time.
+- Validate predicted probabilities against observed student outcomes.
+
+### Personalized Decision Making
+
+- Allow students to customize utility weights.
+- Calibrate action effects using student feedback.
+- Incorporate stronger wellbeing considerations.
+- Introduce flexible study durations rather than fixed one-hour and five-hour sessions.
+- Explore more comprehensive sensitivity analysis of probability distributions and decision parameters.
+
+### Dynamic Student Modeling
+
+- Extend the Bayesian Network into a Dynamic Bayesian Network.
+- Incorporate historical learning behavior.
+- Track changes in student mastery over time.
+- Update recommendations based on completed study sessions.
+
+### Scheduling Improvements
+
+- Support multiple courses and examinations.
+- Automatically detect calendar scheduling conflicts.
+- Generate multi-day personalized study schedules.
+- Improve persistent duplicate-event prevention.
+
+### Software Quality and Evaluation
+
+- Expand automated testing to cover the Streamlit interface.
+- Introduce mocked Google Calendar API integration tests.
+- Add dedicated automated tests for utility weight experiments.
+- Conduct user studies to evaluate usability and recommendation quality.
+- Assess educational effectiveness using real learning outcomes.
 
 ---
 
-## 19. References and Resources
+## 20. Documentation and Resources
+
+### Project Documentation
+
+| Document | Description |
+|---|---|
+| [README.md](README.md) | Project overview, architecture, installation, usage, evaluation, and testing. |
+| [Network Design](docs/network_design.md) | Bayesian Network structure, probability distributions, and modeling assumptions. |
+| [Evaluation Report](docs/evaluation_report.md) | Complete experimental methodology, results, interpretations, limitations, and future improvements. |
+| [Experimental Results](results/) | Reproducible experimental datasets and visualizations. |
+| [Application Screenshots](docs/screenshots/) | Evidence of application functionality, calendar integration, and automated testing. |
+
+### Technical References
 
 - [pgmpy Documentation](https://pgmpy.org/)
 - [Streamlit Documentation](https://docs.streamlit.io/)
 - [Google Calendar API Documentation](https://developers.google.com/workspace/calendar/api)
 - [Google Calendar API Python Quickstart](https://developers.google.com/workspace/calendar/api/quickstart/python)
 - [Google OAuth 2.0 Documentation](https://developers.google.com/identity/protocols/oauth2)
+- [Matplotlib Documentation](https://matplotlib.org/stable/)
+- [pandas Documentation](https://pandas.pydata.org/docs/)
 - [pytest Documentation](https://docs.pytest.org/)
 - [Python Documentation](https://docs.python.org/3/)
 
@@ -960,7 +1425,7 @@ The project also applies concepts introduced in COSC 329, including Bayesian Net
 
 ---
 
-## 20. AI Assistance
+## 21. AI Assistance
 
 Generative AI assistance was used during development to support:
 
@@ -970,13 +1435,35 @@ Generative AI assistance was used during development to support:
 - Automated test design.
 - Streamlit interface development.
 - Google Calendar integration guidance.
+- Experimental evaluation design.
+- Interpretation of model sensitivity results.
 - Technical documentation.
 
-The implementation was developed and tested locally, with automated tests and manual execution used to verify system behavior.
+The implementation was developed and tested locally, with automated tests, reproducible experiments, and manual execution used to verify system behavior.
+
+The reported experimental results are based on actual local program executions.
 
 ---
 
-## 21. Author
+## 22. Conclusion
+
+BayesStudy successfully integrates Bayesian probabilistic inference, utility-based decision-making, an interactive Streamlit interface, and Google Calendar scheduling into a personalized learning support prototype.
+
+The project demonstrates how probabilistic models can represent uncertainty in student learning and how decision-theoretic approaches can translate model predictions into actionable recommendations.
+
+The evaluation covers all 64 possible complete student input combinations, 192 baseline action utility evaluations, five utility weight configurations, and three representative student scenarios.
+
+All 54 automated software tests passed, and live Google Calendar event creation was successfully demonstrated.
+
+The evaluation confirms that the prototype operates consistently with its specified assumptions and tested software requirements.
+
+It also identifies important limitations, including manually specified probabilities, fixed action effects, and sensitivity to utility weights.
+
+Overall, BayesStudy provides a practical demonstration of Learning Analytics concepts while establishing a foundation for future data-driven and wellbeing-aware personalized study planning.
+
+---
+
+## 23. Author
 
 **Esme Yang**
 

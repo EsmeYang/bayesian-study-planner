@@ -1,3 +1,5 @@
+> Historical Week 13 evaluation; final release verification and changes are in README.md and FINAL_CHECKLIST.md. Private screenshots are excluded from this archive.
+
 # BayesStudy — Evaluation Report
 
 **Course:** COSC 329 — Individual Project  
@@ -226,7 +228,6 @@ The model predicts low exam readiness and high stress risk. Intensive Study achi
 
 However, the recommendation of a five-hour study session for a highly stressed student highlights an important limitation. A real-world system should incorporate stronger wellbeing considerations and potentially impose limits on intensive study recommendations.
 
-![Struggling Student Interface](screenshots/struggling_student.png)
 
 **Average Student**
 
@@ -236,7 +237,6 @@ Intensive Study achieves an expected utility of 62.50, compared with 59.40 for L
 
 The model therefore recommends a five-hour study session.
 
-![Average Student Interface](screenshots/average_student.png)
 
 **Well-Prepared Student**
 
@@ -248,7 +248,6 @@ Because the student's initial readiness is already high, additional intensive st
 
 The recommended action is a one-hour review session.
 
-![Well-Prepared Student Interface](screenshots/well_prepared_student.png)
 
 ## 7. System Integration Evaluation
 
@@ -260,7 +259,6 @@ The interface supports predefined student scenarios and manually configured stud
 
 Users can inspect the predicted probabilities and compare the expected utilities of all three actions before scheduling a study session.
 
-![Custom Student Interface](screenshots/custom_student.png)
 
 ### 7.2 Google Calendar Integration
 
@@ -270,11 +268,9 @@ The application generates a calendar event preview based on the recommended acti
 
 The event preview was verified using a one-hour Light Review session.
 
-![Calendar Event Preview](screenshots/calendar_preview.png)
 
 A separate live integration test successfully created a BayesStudy Light Review event in Google Calendar on November 29, 2026, from 1:24 PM to 2:24 PM.
 
-![Successful Google Calendar Integration](screenshots/calendar_success.png)
 
 This demonstrates that the application can translate a study recommendation into an actual calendar event.
 
@@ -300,7 +296,6 @@ The final test execution produced:
 
 **54 passed, 1 warning in 2.26s**
 
-![Automated Test Results](screenshots/pytest_results.png)
 
 The warning concerns a deprecated component in the pgmpy dependency. It did not cause any test failures.
 

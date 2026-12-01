@@ -1,5 +1,5 @@
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -37,7 +37,7 @@ def create_study_event(action, start_time):
     if hours == 0:
         return None
 
-    end_time = start_time + timedelta(hours=hours)
+    end_time = (start_time.astimezone(timezone.utc) + timedelta(hours=hours)).astimezone(start_time.tzinfo)
 
     return {
         "summary": f"BayesStudy - {action}",
@@ -89,6 +89,7 @@ def get_calendar_service():
         credentials = flow.run_local_server(port=0)
 
     TOKEN_FILE.write_text(credentials.to_json())
+    TOKEN_FILE.chmod(0o600)
 
     return build(
         "calendar",
@@ -124,9 +125,7 @@ def main():
 
     # Example: November 20, 2026, 2 PM Pacific Standard Time.
     # Change this to your preferred date and time.
-    start_time = datetime.fromisoformat(
-        "2026-11-20T14:00:00-08:00"
-    )
+    start_time = datetime.now().astimezone() + timedelta(days=1)
 
     event = create_study_event(action, start_time)
 

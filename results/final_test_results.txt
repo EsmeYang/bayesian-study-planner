@@ -1,0 +1,81 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.2, pytest-9.2.0, pluggy-1.7.0 -- /Users/yyang/Desktop/COSC 329/bayesian-study-planner/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/yyang/Desktop/COSC 329/bayesian-study-planner
+plugins: anyio-4.15.1
+collecting ... collected 66 items
+
+tests/test_bayesian_model.py::test_model_is_valid PASSED                 [  1%]
+tests/test_bayesian_model.py::test_number_of_variables PASSED            [  3%]
+tests/test_bayesian_model.py::test_number_of_edges PASSED                [  4%]
+tests/test_bayesian_model.py::test_number_of_cpds PASSED                 [  6%]
+tests/test_bayesian_model.py::test_all_cpds_sum_to_one PASSED            [  7%]
+tests/test_bayesian_model.py::test_exam_readiness_has_six_parents PASSED [  9%]
+tests/test_bayesian_model.py::test_stress_risk_has_two_parents PASSED    [ 10%]
+tests/test_calendar_integration.py::test_intensive_study_duration PASSED [ 12%]
+tests/test_calendar_integration.py::test_light_review_duration PASSED    [ 13%]
+tests/test_calendar_integration.py::test_rest_day_has_no_event PASSED    [ 15%]
+tests/test_calendar_integration.py::test_event_has_required_fields PASSED [ 16%]
+tests/test_calendar_integration.py::test_invalid_action PASSED           [ 18%]
+tests/test_calendar_integration.py::test_timezone_required PASSED        [ 19%]
+tests/test_calendar_mock.py::test_api_insert PASSED                      [ 21%]
+tests/test_calendar_mock.py::test_rest_never_calls_api PASSED            [ 22%]
+tests/test_decision.py::test_three_actions_exist PASSED                  [ 24%]
+tests/test_decision.py::test_action_hours PASSED                         [ 25%]
+tests/test_decision.py::test_expected_utility_calculation PASSED         [ 27%]
+tests/test_decision.py::test_probabilities_stay_valid PASSED             [ 28%]
+tests/test_decision.py::test_invalid_action PASSED                       [ 30%]
+tests/test_decision.py::test_recommendation_is_best_action PASSED        [ 31%]
+tests/test_decision.py::test_all_actions_returned PASSED                 [ 33%]
+tests/test_evaluation.py::test_six_variables_evaluated PASSED            [ 34%]
+tests/test_evaluation.py::test_mastery_improves_readiness PASSED         [ 36%]
+tests/test_evaluation.py::test_stress_reduces_readiness PASSED           [ 37%]
+tests/test_evaluation.py::test_stress_increases_stress_risk PASSED       [ 39%]
+tests/test_evaluation.py::test_exam_proximity_increases_stress_risk PASSED [ 40%]
+tests/test_evaluation.py::test_probability_bounds PASSED                 [ 42%]
+tests/test_evaluation.py::test_baseline_not_modified PASSED              [ 43%]
+tests/test_evaluation.py::test_all_64_profiles_evaluated PASSED          [ 45%]
+tests/test_evaluation.py::test_no_duplicate_profiles PASSED              [ 46%]
+tests/test_evaluation.py::test_exhaustive_probability_bounds PASSED      [ 48%]
+tests/test_evaluation.py::test_all_recommendations_valid PASSED          [ 50%]
+tests/test_evaluation.py::test_recommendations_maximize_utility PASSED   [ 51%]
+tests/test_evaluation.py::test_recommendations_are_personalized PASSED   [ 53%]
+tests/test_evaluation.py::test_no_missing_values PASSED                  [ 54%]
+tests/test_evaluation.py::test_all_utilities_are_finite PASSED           [ 56%]
+tests/test_inference.py::test_prediction_probabilities PASSED            [ 57%]
+tests/test_inference.py::test_high_stress_increases_risk PASSED          [ 59%]
+tests/test_inference.py::test_high_mastery_improves_readiness PASSED     [ 60%]
+tests/test_inference.py::test_fully_observed_student PASSED              [ 62%]
+tests/test_inference.py::test_partial_evidence PASSED                    [ 63%]
+tests/test_scenario_evaluation.py::test_all_three_scenarios_evaluated PASSED [ 65%]
+tests/test_scenario_evaluation.py::test_scenario_names_unique PASSED     [ 66%]
+tests/test_scenario_evaluation.py::test_scenario_probability_bounds PASSED [ 68%]
+tests/test_scenario_evaluation.py::test_scenario_recommendations_maximize_utility PASSED [ 69%]
+tests/test_scenario_evaluation.py::test_scenario_hours_match_recommendations PASSED [ 71%]
+tests/test_scenario_evaluation.py::test_scenario_results_have_no_missing_values PASSED [ 72%]
+tests/test_scenarios.py::test_three_scenarios_exist PASSED               [ 74%]
+tests/test_scenarios.py::test_scenario_contains_six_variables PASSED     [ 75%]
+tests/test_scenarios.py::test_invalid_scenario PASSED                    [ 77%]
+tests/test_scenarios.py::test_scenario_returns_copy PASSED               [ 78%]
+tests/test_scenarios.py::test_struggling_student_recommendation PASSED   [ 80%]
+tests/test_scenarios.py::test_well_prepared_student_recommendation PASSED [ 81%]
+tests/test_scenarios.py::test_prepared_student_has_higher_readiness PASSED [ 83%]
+tests/test_scenarios.py::test_all_scenarios_generate_recommendations PASSED [ 84%]
+tests/test_scheduling.py::test_proximity[0-Near] PASSED                  [ 86%]
+tests/test_scheduling.py::test_proximity[7-Near] PASSED                  [ 87%]
+tests/test_scheduling.py::test_proximity[8-Far] PASSED                   [ 89%]
+tests/test_scheduling.py::test_proximity[14-Far] PASSED                  [ 90%]
+tests/test_scheduling.py::test_past_exam PASSED                          [ 92%]
+tests/test_scheduling.py::test_valid_session PASSED                      [ 93%]
+tests/test_scheduling.py::test_invalid_session[start0-1-exam0] PASSED    [ 95%]
+tests/test_scheduling.py::test_invalid_session[start1-5-exam1] PASSED    [ 96%]
+tests/test_scheduling.py::test_invalid_session[start2-1-exam2] PASSED    [ 98%]
+tests/test_scheduling.py::test_invalid_session[start3-0-exam3] PASSED    [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/pgmpy/estimators/__init__.py:4
+  /Users/yyang/Desktop/COSC 329/bayesian-study-planner/.venv/lib/python3.12/site-packages/pgmpy/estimators/__init__.py:4: FutureWarning: `pgmpy.estimators.StructureScore` is deprecated and will be removed in v1.3.0. Use `pgmpy.structure_score` instead.
+    from .StructureScore import (
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 66 passed, 1 warning in 2.02s =========================

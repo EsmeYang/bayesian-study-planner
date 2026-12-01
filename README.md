@@ -1,10 +1,22 @@
+# Final release verification notice
+
+The original model and experiment data are unchanged. The following release changes supersede older screenshots and baseline descriptions below.
+
+- Actual exam date input, with Near = 0–7 calendar days (a new explicit design assumption); scenario defaults are 3 or 14 days away.
+- Study sessions must start in the future and finish before the exam date, because the exam time is unknown. Same-day exams cannot be scheduled through this conservative rule.
+- Rest creates no event and never deletes existing calendar commitments. Duplicate prevention is limited to the current Streamlit session. Calendar conflicts are not checked.
+- `src/scheduling.py` contains date rules; `tests/test_scheduling.py` tests boundaries; `tests/test_calendar_mock.py` checks the API request and no-event behavior without OAuth.
+- Final verification in the packaging environment: 10 scheduling tests passed; Python compilation succeeded. Full suite blocked at collection by missing pgmpy and google.auth; package installation blocked by DNS/network access. Earlier 54-pass result is historical, not a final-release claim. Run `python -m pytest -q` locally before submission.
+- Screenshots are historical and excluded from the clean archive for privacy; replace with sanitized screenshots if desired. No real student data or model training was used.
+- Credentials and tokens must be supplied locally, never committed. Revoke exposed tokens and rotate exposed OAuth credentials before use.
+
 # 🧠 BayesStudy — Personalized Bayesian Study Planner
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![pgmpy](https://img.shields.io/badge/pgmpy-Bayesian%20Network-orange)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-red)
 ![Google Calendar](https://img.shields.io/badge/Google%20Calendar-API-4285F4)
-![Tests](https://img.shields.io/badge/Tests-54%20Passed-brightgreen)
+**Verification:** 54 tests passed in the earlier local baseline; final full-suite rerun pending.
 ![Status](https://img.shields.io/badge/Status-Evaluated-brightgreen)
 
 A personalized study planning and decision-support system that combines Bayesian inference, expected utility theory, and Google Calendar integration to help students make informed study decisions.
@@ -508,7 +520,6 @@ A subsequent integration test successfully created a one-hour BayesStudy Light R
 
 The event appeared in Google Calendar with the expected title, start time, end time, and description.
 
-![Successful Google Calendar Integration](docs/screenshots/calendar_success.png)
 
 This demonstrates that BayesStudy can translate a model-generated study recommendation into an actual scheduled calendar event.
 
@@ -529,11 +540,10 @@ Users can configure the following input variables:
 - Concept 3 Difficulty
 - Current Mastery
 - Current Stress
-- Days Until Exam
+- Exam Date (automatically converted to Near for 0–7 days, Far for 8+ days)
 
 Users can either configure a custom student profile or select a predefined scenario.
 
-![Custom Student Profile](docs/screenshots/custom_student.png)
 
 ### 8.2 Bayesian Prediction Dashboard
 
@@ -564,7 +574,6 @@ The system displays:
 - Expected utility score.
 - A short explanation of the recommendation.
 
-![Personalized Study Recommendation](docs/screenshots/well_prepared_student.png)
 
 ### 8.5 Interactive Calendar Scheduling
 
@@ -574,7 +583,6 @@ The application generates a calendar event preview based on the recommended stud
 
 The Google Calendar submission button requires explicit user confirmation.
 
-![Calendar Event Preview](docs/screenshots/calendar_preview.png)
 
 The current prototype does not guarantee conflict-free scheduling. Users should review their existing calendar commitments before creating a study session.
 
@@ -611,7 +619,6 @@ Observed results:
 | Study Duration | 5 hours |
 | Expected Utility | 0.00 |
 
-![Struggling Student Scenario](docs/screenshots/struggling_student.png)
 
 The model identifies a student with low readiness and high stress risk.
 
@@ -638,7 +645,6 @@ Observed results:
 | Study Duration | 5 hours |
 | Expected Utility | 62.50 |
 
-![Average Student Scenario](docs/screenshots/average_student.png)
 
 The student has moderate predicted readiness and relatively low stress risk. Under the baseline utility function, Intensive Study provides the highest estimated utility.
 
@@ -663,7 +669,6 @@ Observed results:
 | Study Duration | 1 hour |
 | Expected Utility | 94.40 |
 
-![Well-Prepared Student Scenario](docs/screenshots/well_prepared_student.png)
 
 Because the student's initial readiness is already high, additional intensive study provides limited modeled benefit while introducing greater stress and time costs.
 
@@ -1097,7 +1102,6 @@ python -m pytest -q
 
 All 54 implemented automated tests passed during Week 13 development.
 
-![Automated Testing Results](docs/screenshots/pytest_results.png)
 
 The warning is related to a deprecated component in the `pgmpy` dependency and did not cause any test failures.
 
@@ -1329,8 +1333,8 @@ Further evaluation using real student data would be required to assess predictiv
 | Week 10 | Expected utility and personalized study recommendations | Completed |
 | Week 11 | Google Calendar API and OAuth integration | Completed |
 | Week 12 | Streamlit interface and student scenario simulation | Completed |
-| Week 13 | Model evaluation, system testing, and presentation preparation | In Progress |
-| Week 14 | Final documentation, project refinement, and submission | Planned |
+| Week 13 | Model evaluation, system testing, and presentation preparation | Completed (baseline) |
+| Week 14 | Final documentation, project refinement, and submission | Implemented; final local verification pending |
 
 ### Current Development Status
 
@@ -1390,7 +1394,7 @@ Potential future extensions include:
 ### Software Quality and Evaluation
 
 - Expand automated testing to cover the Streamlit interface.
-- Introduce mocked Google Calendar API integration tests.
+- Expand mocked Google Calendar API integration tests to cover OAuth failures.
 - Add dedicated automated tests for utility weight experiments.
 - Conduct user studies to evaluate usability and recommendation quality.
 - Assess educational effectiveness using real learning outcomes.
@@ -1407,7 +1411,6 @@ Potential future extensions include:
 | [Network Design](docs/network_design.md) | Bayesian Network structure, probability distributions, and modeling assumptions. |
 | [Evaluation Report](docs/evaluation_report.md) | Complete experimental methodology, results, interpretations, limitations, and future improvements. |
 | [Experimental Results](results/) | Reproducible experimental datasets and visualizations. |
-| [Application Screenshots](docs/screenshots/) | Evidence of application functionality, calendar integration, and automated testing. |
 
 ### Technical References
 

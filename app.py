@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from src.decision import recommend_study_action
+from src.scheduling import exam_proximity, validate_session
 from src.scenarios import SCENARIOS, get_scenario
 from src.calendar_integration import (
     create_study_event,
@@ -96,11 +97,14 @@ stress = student_input(
     ["Low", "High"],
 )
 
-days_until_exam = student_input(
-    "Days Until Exam",
-    "DaysUntilExam",
-    ["Near", "Far"],
+pacific = ZoneInfo("America/Vancouver")
+now = datetime.now(pacific)
+exam_date = st.sidebar.date_input(
+    "Exam Date", value=now.date() + timedelta(days=3 if defaults["DaysUntilExam"] == "Near" else 14),
+    min_value=now.date(), key=f"{scenario_name}_exam_date",
 )
+days_until_exam = exam_proximity(exam_date, now.date())
+st.sidebar.caption(f"{(exam_date - now.date()).days} days remaining · {days_until_exam} (Near = 0–7 days)")
 
 
 evidence = {
@@ -127,8 +131,9 @@ if st.sidebar.button(
     )
 
     st.session_state["last_evidence"] = evidence.copy()
+    st.session_state["last_exam_date"] = exam_date
 
-    st.session_state.pop("created_event", None)
+    
 
 
 if "result" not in st.session_state:
@@ -139,7 +144,7 @@ if "result" not in st.session_state:
     st.stop()
 
 
-if st.session_state["last_evidence"] != evidence:
+if st.session_state["last_evidence"] != evidence or st.session_state.get("last_exam_date") != exam_date:
     st.warning(
         "Your student profile has changed. "
         "Generate a new recommendation to continue."
@@ -270,13 +275,13 @@ st.header("4. Schedule Your Study Session")
 if hours == 0:
     st.info(
         "Rest Day is recommended. "
-        "No study session needs to be scheduled."
+        "No study session will be created. Existing calendar events are left unchanged."
     )
 
 else:
     pacific = ZoneInfo("America/Vancouver")
     now = datetime.now(pacific)
-    default_start = now + timedelta(days=1)
+    default_start = now + timedelta(minutes=30)
 
     selected_date = st.date_input(
         "Study Date",
@@ -298,10 +303,13 @@ else:
         tzinfo=pacific,
     )
 
-    event = create_study_event(
-        action,
-        start_time,
-    )
+    try:
+        validate_session(start_time, hours, exam_date, now)
+    except ValueError as error:
+        st.warning(str(error))
+        st.stop()
+
+    event = create_study_event(action, start_time)
 
     st.subheader("Calendar Event Preview")
 
@@ -323,7 +331,7 @@ else:
     )
 
     already_created = (
-        st.session_state.get("created_event") == event_key
+        event_key in st.session_state.get("created_events", set())
     )
 
     if already_created:
@@ -349,7 +357,7 @@ else:
                 ):
                     created = add_event_to_calendar(event)
 
-                st.session_state["created_event"] = event_key
+                st.session_state.setdefault("created_events", set()).add(event_key)
 
                 st.success(
                     "Google Calendar event created successfully!"
@@ -363,7 +371,7 @@ else:
 
             except Exception as error:
                 st.error(
-                    f"Unable to create calendar event: {error}"
+                    "Unable to create calendar event. Check OAuth credentials, authorization, and network access."
                 )
 
 

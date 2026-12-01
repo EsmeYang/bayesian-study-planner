@@ -1,13 +1,15 @@
 # Final release verification notice
 
+**[Read the Final Project Report](docs/report.md)** · [Final test evidence](results/final_test_results.txt)
+
 The original model and experiment data are unchanged. The following release changes supersede older screenshots and baseline descriptions below.
 
 - Actual exam date input, with Near = 0–7 calendar days (a new explicit design assumption); scenario defaults are 3 or 14 days away.
 - Study sessions must start in the future and finish before the exam date, because the exam time is unknown. Same-day exams cannot be scheduled through this conservative rule.
 - Rest creates no event and never deletes existing calendar commitments. Duplicate prevention is limited to the current Streamlit session. Calendar conflicts are not checked.
 - `src/scheduling.py` contains date rules; `tests/test_scheduling.py` tests boundaries; `tests/test_calendar_mock.py` checks the API request and no-event behavior without OAuth.
-- Final verification in the packaging environment: 10 scheduling tests passed; Python compilation succeeded. Full suite blocked at collection by missing pgmpy and google.auth; package installation blocked by DNS/network access. Earlier 54-pass result is historical, not a final-release claim. Run `python -m pytest -q` locally before submission.
-- Screenshots are historical and excluded from the clean archive for privacy; replace with sanitized screenshots if desired. No real student data or model training was used.
+- Final local verification: **66 passed, 1 warning in 2.02s** (see [test log](results/final_test_results.txt)). The earlier packaging environment could not independently run the full suite; the local result supersedes that limitation as release evidence.
+- Screenshots in `docs/screenshots/` are historical; review and sanitize them before public sharing. No real student data or model training was used.
 - Credentials and tokens must be supplied locally, never committed. Revoke exposed tokens and rotate exposed OAuth credentials before use.
 
 # 🧠 BayesStudy — Personalized Bayesian Study Planner
@@ -16,7 +18,7 @@ The original model and experiment data are unchanged. The following release chan
 ![pgmpy](https://img.shields.io/badge/pgmpy-Bayesian%20Network-orange)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-red)
 ![Google Calendar](https://img.shields.io/badge/Google%20Calendar-API-4285F4)
-**Verification:** 54 tests passed in the earlier local baseline; final full-suite rerun pending.
+**Verification:** 66 tests passed locally; see [final test log](results/final_test_results.txt).
 ![Status](https://img.shields.io/badge/Status-Evaluated-brightgreen)
 
 A personalized study planning and decision-support system that combines Bayesian inference, expected utility theory, and Google Calendar integration to help students make informed study decisions.
@@ -59,7 +61,7 @@ The system provides an interactive Streamlit interface where students can enter 
 | Utility Weight Configurations | 5 |
 | Utility Weight Experiment Evaluations | 960 |
 | Representative Student Scenarios | 3 |
-| Automated Tests Passed | 54 |
+| Automated Tests Passed | 66 |
 | Automated Test Failures | 0 |
 | Live Google Calendar Integration | Verified |
 
@@ -82,7 +84,7 @@ The system provides an interactive Streamlit interface where students can enter 
 | Exhaustive Evaluation | Evaluates all 64 possible complete student profiles. |
 | Utility Weight Analysis | Compares recommendation distributions across five utility configurations. |
 | Experimental Visualization | Generates reproducible charts and CSV results. |
-| Automated Testing | Includes 54 passing tests covering modeling, inference, decision logic, calendar event generation, scenarios, and evaluation procedures. |
+| Automated Testing | Includes 66 passing tests covering modeling, inference, decision logic, calendar event generation, mocked API calls, scheduling validation, scenarios, and evaluation procedures. |
 
 ---
 
@@ -722,6 +724,7 @@ bayesian-study-planner/
 │   ├── inference.py
 │   ├── decision.py
 │   ├── calendar_integration.py
+│   ├── scheduling.py
 │   ├── scenarios.py
 │   ├── evaluation.py
 │   ├── utility_experiment.py
@@ -732,12 +735,15 @@ bayesian-study-planner/
 │   ├── test_inference.py
 │   ├── test_decision.py
 │   ├── test_calendar_integration.py
+│   ├── test_calendar_mock.py
+│   ├── test_scheduling.py
 │   ├── test_scenarios.py
 │   ├── test_evaluation.py
 │   └── test_scenario_evaluation.py
 │
 ├── docs/
 │   ├── network_design.md
+│   ├── report.md
 │   ├── evaluation_report.md
 │   └── screenshots/
 │       ├── average_student.png
@@ -749,6 +755,7 @@ bayesian-study-planner/
 │       └── well_prepared_student.png
 │
 └── results/
+    ├── final_test_results.txt
     ├── baseline/
     │   ├── decision_original.txt
     │   ├── exhaustive_evaluation.csv
@@ -880,7 +887,7 @@ The evaluation consists of four main experimental components:
 3. Utility weight sensitivity analysis.
 4. Representative student scenario evaluation.
 
-The complete evaluation methodology, results, interpretations, and limitations are available in the [Evaluation Report](docs/evaluation_report.md).
+See the [Final Project Report](docs/report.md) for the final release and the [Evaluation Report](docs/evaluation_report.md) for historical experiment details.
 
 ### 14.1 Bayesian Network Sensitivity Analysis
 
@@ -1097,10 +1104,10 @@ python -m pytest -q
 ### 15.2 Current Test Results
 
 ```text
-54 passed, 1 warning
+66 passed, 1 warning in 2.02s
 ```
 
-All 54 implemented automated tests passed during Week 13 development.
+All 66 implemented automated tests passed in the final local release verification.
 
 
 The warning is related to a deprecated component in the `pgmpy` dependency and did not cause any test failures.
@@ -1117,7 +1124,9 @@ The warning is related to a deprecated component in the `pgmpy` dependency and d
 | Sensitivity Analysis | 7 | Passed |
 | Exhaustive Evaluation | 8 | Passed |
 | Scenario Evaluation | 6 | Passed |
-| **Total** | **54** | **Passed** |
+| Scheduling and date validation | 10 | Passed |
+| Mock Calendar API | 2 | Passed |
+| **Total** | **66** | **Passed** |
 
 ### 15.4 Bayesian Network Testing
 
@@ -1348,7 +1357,7 @@ Completed evaluation and testing activities include:
 - Five utility weight configurations and 960 action utility evaluations.
 - Three representative student scenario evaluations.
 - Live Google Calendar event creation.
-- 54 passing automated tests.
+- 66 passing automated tests.
 - Five experimental visualization charts.
 - Four experimental CSV datasets.
 - Seven application and testing screenshots.
@@ -1409,6 +1418,7 @@ Potential future extensions include:
 |---|---|
 | [README.md](README.md) | Project overview, architecture, installation, usage, evaluation, and testing. |
 | [Network Design](docs/network_design.md) | Bayesian Network structure, probability distributions, and modeling assumptions. |
+| [Final Project Report](docs/report.md) | Complete final report, model design, evaluation, testing, discussion and reproduction. |
 | [Evaluation Report](docs/evaluation_report.md) | Complete experimental methodology, results, interpretations, limitations, and future improvements. |
 | [Experimental Results](results/) | Reproducible experimental datasets and visualizations. |
 
@@ -1456,7 +1466,7 @@ The project demonstrates how probabilistic models can represent uncertainty in s
 
 The evaluation covers all 64 possible complete student input combinations, 192 baseline action utility evaluations, five utility weight configurations, and three representative student scenarios.
 
-All 54 automated software tests passed, and live Google Calendar event creation was successfully demonstrated.
+All 66 automated software tests passed, and live Google Calendar event creation was successfully demonstrated.
 
 The evaluation confirms that the prototype operates consistently with its specified assumptions and tested software requirements.
 

@@ -1,0 +1,12 @@
+{
+  "tested_at": "2026-12-12T12:34:33.533955-08:00",
+  "time_zone": "America/Vancouver",
+  "calendar": "primary",
+  "oauth_desktop": "passed",
+  "freebusy": "passed",
+  "action": "Light Review",
+  "hours": 1,
+  "events_insert": "passed",
+  "events_get_and_payload_match": "passed",
+  "test_event_deleted": "passed"
+}

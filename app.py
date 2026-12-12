@@ -1,416 +1,141 @@
-
+"""BayesStudy Streamlit UI."""
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-import pandas as pd
 import streamlit as st
 
-from src.decision import recommend_study_action
-from src.scheduling import exam_proximity, validate_session
-from src.scenarios import SCENARIOS, get_scenario
 from src.calendar_integration import (
-    create_study_event,
-    add_event_to_calendar,
+    add_event_to_calendar, create_study_event, get_busy, get_calendar_service,
 )
+from src.decision import evaluate
+from src.scenarios import CUSTOM, SCENARIOS, evidence_for
+from src.scheduling import exam_proximity, plan_today, study_window
 
 
-# --------------------------------------------------
-# Page configuration
-# --------------------------------------------------
-
-st.set_page_config(
-    page_title="BayesStudy",
-    page_icon="🧠",
-    layout="wide",
-)
-
-st.title("🧠 BayesStudy")
-
-st.subheader("Personalized Bayesian Study Planner")
-
-st.caption(
-    "A Bayesian decision-support system for personalized "
-    "study recommendations and calendar scheduling."
-)
+@st.cache_data
+def score(concepts, stress, proximity):
+    return evaluate(evidence_for(concepts, stress, proximity))
 
 
-# --------------------------------------------------
-# Student profile
-# --------------------------------------------------
-
-st.sidebar.header("Student Profile")
-
-scenario_name = st.sidebar.selectbox(
-    "Student Scenario",
-    ["Custom Student"] + list(SCENARIOS.keys()),
-)
-
-if scenario_name == "Custom Student":
-    defaults = {
-        "Concept1Difficulty": "Easy",
-        "Concept2Difficulty": "Easy",
-        "Concept3Difficulty": "Easy",
-        "Mastery": "Low",
-        "Stress": "Low",
-        "DaysUntilExam": "Far",
-    }
-else:
-    defaults = get_scenario(scenario_name)
+def select_state(label, options, default, key):
+    return st.selectbox(label, options, index=options.index(default), key=key)
 
 
-def student_input(label, variable, options):
-    return st.sidebar.selectbox(
-        label,
-        options,
-        index=options.index(defaults[variable]),
-        key=f"{scenario_name}_{variable}",
+def show_exam(index, now, google):
+    profile = st.selectbox("Student profile", [CUSTOM, *SCENARIOS], key=f"profile{index}")
+    c1, c2, c3, default_stress, days = SCENARIOS.get(
+        profile, ("Easy/Low", "Easy/Low", "Easy/Low", "Low", 14)
     )
-
-
-concept1 = student_input(
-    "Concept 1 Difficulty",
-    "Concept1Difficulty",
-    ["Easy", "Hard"],
-)
-
-concept2 = student_input(
-    "Concept 2 Difficulty",
-    "Concept2Difficulty",
-    ["Easy", "Hard"],
-)
-
-concept3 = student_input(
-    "Concept 3 Difficulty",
-    "Concept3Difficulty",
-    ["Easy", "Hard"],
-)
-
-mastery = student_input(
-    "Current Mastery",
-    "Mastery",
-    ["Low", "High"],
-)
-
-stress = student_input(
-    "Current Stress",
-    "Stress",
-    ["Low", "High"],
-)
-
-pacific = ZoneInfo("America/Vancouver")
-now = datetime.now(pacific)
-exam_date = st.sidebar.date_input(
-    "Exam Date", value=now.date() + timedelta(days=3 if defaults["DaysUntilExam"] == "Near" else 14),
-    min_value=now.date(), key=f"{scenario_name}_exam_date",
-)
-days_until_exam = exam_proximity(exam_date, now.date())
-st.sidebar.caption(f"{(exam_date - now.date()).days} days remaining · {days_until_exam} (Near = 0–7 days)")
-
-
-evidence = {
-    "Concept1Difficulty": concept1,
-    "Concept2Difficulty": concept2,
-    "Concept3Difficulty": concept3,
-    "Mastery": mastery,
-    "Stress": stress,
-    "DaysUntilExam": days_until_exam,
-}
-
-
-# --------------------------------------------------
-# Generate recommendation
-# --------------------------------------------------
-
-if st.sidebar.button(
-    "Generate Recommendation",
-    type="primary",
-    use_container_width=True,
-):
-    st.session_state["result"] = recommend_study_action(
-        evidence
+    key = f"{index}:{profile}"
+    title = st.text_input("Exam name", f"Exam {index + 1}", key=f"title:{index}").strip()
+    date = st.date_input(
+        "Exam date", now.date() + timedelta(days=days), min_value=now.date(), key=f"date:{key}"
     )
+    concepts = []
+    for number, default in enumerate((c1, c2, c3), start=1):
+        difficulty, mastery = default.split("/")
+        left, right = st.columns(2)
+        with left:
+            difficulty = select_state(f"Concept {number} difficulty", ["Easy", "Hard"],
+                                      difficulty, f"difficulty:{key}:{number}")
+        with right:
+            mastery = select_state(f"Concept {number} mastery", ["Low", "High"],
+                                   mastery, f"mastery:{key}:{number}")
+        concepts.append(f"{difficulty}/{mastery}")
+    stress = select_state("Current stress", ["Low", "High"], default_stress, f"stress:{key}")
+    proximity = exam_proximity(date, now.date())
+    rows = score(tuple(concepts), stress, proximity)
+    window = study_window(now, date)
+    st.caption(f"{(date - now.date()).days} days until the exam · {proximity}")
+    st.write(f"Model recommendation: **{rows[0]['action']}**")
 
-    st.session_state["last_evidence"] = evidence.copy()
-    st.session_state["last_exam_date"] = exam_date
-
-    
-
-
-if "result" not in st.session_state:
-    st.info(
-        "Select your student profile and click "
-        "Generate Recommendation to get started."
-    )
-    st.stop()
-
-
-if st.session_state["last_evidence"] != evidence or st.session_state.get("last_exam_date") != exam_date:
-    st.warning(
-        "Your student profile has changed. "
-        "Generate a new recommendation to continue."
-    )
-    st.stop()
-
-
-result = st.session_state["result"]
-
-prediction = result["prediction"]
-recommendation = result["recommendation"]
-all_actions = result["all_actions"]
-
-
-# --------------------------------------------------
-# Bayesian predictions
-# --------------------------------------------------
-
-st.header("1. Bayesian Predictions")
-
-col1, col2 = st.columns(2)
-
-with col1:
-    readiness = prediction["exam_readiness_high"]
-
-    st.metric(
-        "Exam Readiness (High)",
-        f"{readiness:.1%}",
-    )
-
-    st.progress(readiness)
-
-with col2:
-    stress_risk = prediction["stress_risk_high"]
-
-    st.metric(
-        "Stress Risk (High)",
-        f"{stress_risk:.1%}",
-    )
-
-    st.progress(stress_risk)
-
-
-# --------------------------------------------------
-# Expected utility comparison
-# --------------------------------------------------
-
-st.divider()
-
-st.header("2. Expected Utility Comparison")
-
-action_data = pd.DataFrame(all_actions)
-
-chart_data = action_data[
-    ["action", "expected_utility"]
-].set_index("action")
-
-st.bar_chart(chart_data)
-
-display_data = action_data.rename(
-    columns={
-        "action": "Action",
-        "hours": "Study Hours",
-        "expected_readiness": "Projected Readiness",
-        "expected_stress": "Projected Stress Risk",
-        "expected_utility": "Expected Utility",
-    }
-)
-
-st.dataframe(
-    display_data.style.format({
-        "Projected Readiness": "{:.1%}",
-        "Projected Stress Risk": "{:.1%}",
-        "Expected Utility": "{:.2f}",
-    }),
-    hide_index=True,
-    use_container_width=True,
-)
-
-
-# --------------------------------------------------
-# Recommended action
-# --------------------------------------------------
-
-st.divider()
-
-st.header("3. Recommended Study Action")
-
-action = recommendation["action"]
-hours = recommendation["hours"]
-utility = recommendation["expected_utility"]
-
-st.success(f"Recommended Action: {action}")
-
-col1, col2 = st.columns(2)
-
-col1.metric("Study Duration", f"{hours} hours")
-
-col2.metric("Expected Utility", f"{utility:.2f}")
-
-if action == "Intensive Study":
-    st.write(
-        "A longer study session is recommended because "
-        "its estimated benefits outweigh the modeled costs."
-    )
-
-elif action == "Light Review":
-    st.write(
-        "A shorter review session offers the best modeled "
-        "balance between preparation and study cost."
-    )
-
-else:
-    st.write(
-        "Rest is recommended because additional study "
-        "offers less estimated utility under this profile."
-    )
-
-
-# --------------------------------------------------
-# Google Calendar integration
-# --------------------------------------------------
-
-st.divider()
-
-st.header("4. Schedule Your Study Session")
-
-if hours == 0:
-    st.info(
-        "Rest Day is recommended. "
-        "No study session will be created. Existing calendar events are left unchanged."
-    )
-
-else:
-    pacific = ZoneInfo("America/Vancouver")
-    now = datetime.now(pacific)
-    default_start = now + timedelta(minutes=30)
-
-    selected_date = st.date_input(
-        "Study Date",
-        value=default_start.date(),
-        min_value=now.date(),
-    )
-
-    selected_time = st.time_input(
-        "Start Time",
-        value=default_start.time().replace(
-            second=0,
-            microsecond=0,
-        ),
-    )
-
-    start_time = datetime.combine(
-        selected_date,
-        selected_time,
-        tzinfo=pacific,
-    )
-
-    try:
-        validate_session(start_time, hours, exam_date, now)
-    except ValueError as error:
-        st.warning(str(error))
-        st.stop()
-
-    event = create_study_event(action, start_time)
-
-    st.subheader("Calendar Event Preview")
-
-    st.write("**Title:**", event["summary"])
-
-    st.write(
-        "**Start:**",
-        event["start"]["dateTime"],
-    )
-
-    st.write(
-        "**End:**",
-        event["end"]["dateTime"],
-    )
-
-    event_key = (
-        action,
-        start_time.isoformat(),
-    )
-
-    already_created = (
-        event_key in st.session_state.get("created_events", set())
-    )
-
-    if already_created:
-        st.success("This session has already been scheduled.")
-
-    elif start_time <= now:
-        st.warning("Please select a future start time.")
-
-    else:
-        confirmed = st.checkbox(
-            "I confirm that I want to add this event "
-            "to my Google Calendar."
-        )
-
-        if st.button(
-            "Add to Google Calendar",
-            disabled=not confirmed,
-            type="primary",
-        ):
+    # Read availability only on demand. The exact result and preview are retained
+    # until the user changes their inputs or explicitly refreshes.
+    signature = (title, date, tuple(concepts), stress, now.date(), str(now.tzinfo))
+    snapshot_key = f"availability:{index}"
+    snapshot = st.session_state.get(snapshot_key)
+    service = st.session_state.get("google_service")
+    if google and window and rows[0]["hours"]:
+        if st.button("Check Google Calendar availability", key=f"check:{index}"):
+            st.session_state.pop(snapshot_key, None)
+            snapshot = None
             try:
-                with st.spinner(
-                    "Connecting to Google Calendar..."
-                ):
-                    created = add_event_to_calendar(event)
-
-                st.session_state.setdefault("created_events", set()).add(event_key)
-
-                st.success(
-                    "Google Calendar event created successfully!"
-                )
-
-                if created.get("htmlLink"):
-                    st.link_button(
-                        "Open Google Calendar Event",
-                        created["htmlLink"],
-                    )
-
+                if service is None:
+                    service = get_calendar_service()
+                    st.session_state["google_service"] = service
+                busy = get_busy(service, *window)
+                snapshot = (signature, window, busy)
+                st.session_state[snapshot_key] = snapshot
             except Exception as error:
-                st.error(
-                    "Unable to create calendar event. Check OAuth credentials, authorization, and network access."
-                )
+                st.error(f"Calendar availability could not be checked. {type(error).__name__}: {error}")
+        if snapshot is None or snapshot[0] != signature:
+            st.info("Check availability to generate a calendar preview.")
+            show_scores(rows)
+            return
+        _, window, busy = snapshot
+    else:
+        busy = ()
+
+    options, chosen = plan_today(rows, window, busy)
+    show_scores(options)
+    if not chosen["hours"]:
+        st.success("Today's plan: Rest Day. No study block is booked.")
+        return
+    if not title:
+        st.warning("Enter an exam name to preview the study event.")
+        return
+    event = create_study_event(title, date, chosen)
+    st.success(f"Today's plan: {chosen['action']}")
+    start = datetime.fromisoformat(event["start"]["dateTime"])
+    end = datetime.fromisoformat(event["end"]["dateTime"])
+    st.write(f"{start:%a, %b %d · %H:%M} to {end:%H:%M} ({end:%Z})")
+    if not google:
+        st.caption("Offline preview assumes an empty calendar.")
+        return
+
+    created_key = f"created:{event['id']}"
+    created = st.session_state.get(created_key)
+    if created is None and st.button("Confirm and add this event", key=f"add:{index}"):
+        try:
+            created = add_event_to_calendar(service, event, datetime.now(now.tzinfo))
+            st.session_state[created_key] = created
+            # Require fresh availability in other exam tabs after a booking.
+            for stored in list(st.session_state):
+                if stored.startswith("availability:") and stored != snapshot_key:
+                    del st.session_state[stored]
+        except Exception as error:
+            st.error(f"The booking could not be confirmed. {type(error).__name__}: {error}")
+    if created is not None:
+        st.success("Google Calendar event created.")
+        if created.get("htmlLink"):
+            st.link_button("Open calendar event", created["htmlLink"])
 
 
-# --------------------------------------------------
-# Model limitations
-# --------------------------------------------------
+def show_scores(rows):
+    st.dataframe([
+        {
+            "Action": row["action"], "Hours": row["hours"],
+            "P(Exam success)": f"{row['success']:.1%}",
+            "P(High stress)": f"{row['risk']:.1%}",
+            "Expected utility": round(row["utility"], 2),
+            **({"Fits today": "Yes" if row["feasible"] else "No"} if "feasible" in row else {}),
+        }
+        for row in rows
+    ], hide_index=True)
 
-st.divider()
 
-with st.expander("About the Bayesian Model"):
-    st.write(
-        "BayesStudy uses a discrete Bayesian Network "
-        "with eight variables and Variable Elimination "
-        "for probabilistic inference."
-    )
-
-    st.write(
-        "Expected utility combines projected exam "
-        "readiness, stress risk, and study duration."
-    )
-
-    st.latex(
-        r"EU(a)=100P(R=High|e,a)"
-        r"-30P(S=High|e,a)-2h(a)"
-    )
-
-    st.write(
-        "The conditional probabilities, action effects, "
-        "and utility weights are manually defined prototype "
-        "assumptions rather than estimates learned from "
-        "real student data."
-    )
-
-    st.write(
-        "Calendar scheduling requires explicit user "
-        "confirmation. The system does not automatically "
-        "check for scheduling conflicts."
-    )
-
-st.caption(
-    "BayesStudy | COSC 329 Individual Project"
-)
+st.set_page_config(page_title="BayesStudy", layout="centered")
+st.title("BayesStudy")
+st.write("Plan today's study around your exam dates, concept mastery, and stress.")
+mode = st.sidebar.radio("Calendar mode", ["Offline preview", "Google Calendar"])
+timezone_name = st.sidebar.text_input("Time zone", "America/Vancouver")
+try:
+    now = datetime.now(ZoneInfo(timezone_name))
+except (ZoneInfoNotFoundError, ValueError):
+    st.error("Enter an IANA time zone, for example America/Vancouver.")
+    st.stop()
+count = st.sidebar.number_input("Upcoming exams", 1, 5, 1)
+st.caption("Study window: 08:00–21:00 local time, before exam day.")
+for index, tab in enumerate(st.tabs([f"Exam {number + 1}" for number in range(count)])):
+    with tab:
+        show_exam(index, now, mode == "Google Calendar")

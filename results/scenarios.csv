@@ -1,0 +1,5 @@
+Scenario,Exam date,Concept1,Concept2,Concept3,Stress,DaysUntilExam,Intensive Study success,Intensive Study risk,Intensive Study utility,Light Review success,Light Review risk,Light Review utility,Rest Day success,Rest Day risk,Rest Day utility,Winner
+Struggling student,2026-12-15,Hard/Low,Hard/Low,Hard/Low,High,Near,0.495,0.98,-0.7,0.286,0.705,-1.8,0.165,0.5,-3.5,Intensive Study
+Intermediate student,2026-12-26,Hard/High,Easy/High,Easy/High,Low,Far,0.98,0.27,76.2,0.862,0.125,79.0,0.795,0.02,78.7,Light Review
+Advanced student,2026-12-26,Easy/High,Easy/High,Easy/High,Low,Far,0.98,0.27,76.2,0.97,0.125,89.8,0.915,0.02,90.7,Rest Day
+Difficulty-only: all hard,2026-12-26,Hard/High,Hard/High,Hard/High,Low,Far,0.825,0.27,60.7,0.646,0.125,57.4,0.555,0.02,54.7,Intensive Study

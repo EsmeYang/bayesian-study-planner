@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.2, pytest-9.0.3, pluggy-1.6.0 -- /opt/anaconda3/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/yyang/Documents/Codex/2026-12-12/use-a-calendar-api-to-build/work/release
+plugins: anyio-4.2.0
+collecting ... collected 25 items
+
+tests/test_app.py::test_streamlit_profiles_and_multiple_exams PASSED     [  4%]
+tests/test_app.py::test_streamlit_google_writes_only_when_confirmed PASSED [  8%]
+tests/test_system.py::test_network_size_and_all_cpt_columns PASSED       [ 12%]
+tests/test_system.py::test_hand_calculation PASSED                       [ 16%]
+tests/test_system.py::test_variable_elimination_marginalizes_unobserved_concept PASSED [ 20%]
+tests/test_system.py::test_scenario_policy[Struggling student-Intensive Study] PASSED [ 24%]
+tests/test_system.py::test_scenario_policy[Intermediate student-Light Review] PASSED [ 28%]
+tests/test_system.py::test_scenario_policy[Advanced student-Rest Day] PASSED [ 32%]
+tests/test_system.py::test_scenario_policy[Difficulty-only: all hard-Intensive Study] PASSED [ 36%]
+tests/test_system.py::test_only_difficulty_changes_all_three_actions PASSED [ 40%]
+tests/test_system.py::test_independent_mastery_inputs[Concept1] PASSED   [ 44%]
+tests/test_system.py::test_independent_mastery_inputs[Concept2] PASSED   [ 48%]
+tests/test_system.py::test_independent_mastery_inputs[Concept3] PASSED   [ 52%]
+tests/test_system.py::test_256_complete_profiles_maximize_expected_utility PASSED [ 56%]
+tests/test_system.py::test_date_bucket_boundary[0-Near] PASSED           [ 60%]
+tests/test_system.py::test_date_bucket_boundary[7-Near] PASSED           [ 64%]
+tests/test_system.py::test_date_bucket_boundary[8-Far] PASSED            [ 68%]
+tests/test_system.py::test_past_exam_rejected_and_exam_day_has_no_study_window PASSED [ 72%]
+tests/test_system.py::test_unordered_overlapping_busy_intervals_and_exact_boundary PASSED [ 76%]
+tests/test_system.py::test_fragmented_calendar_falls_back_to_light_then_to_rest PASSED [ 80%]
+tests/test_system.py::test_model_to_google_freebusy_and_insert[Struggling student-5] PASSED [ 84%]
+tests/test_system.py::test_model_to_google_freebusy_and_insert[Intermediate student-1] PASSED [ 88%]
+tests/test_system.py::test_calendar_rejects_conflict_expiry_and_rest_without_inserting PASSED [ 92%]
+tests/test_system.py::test_calendar_errors_fail_closed PASSED            [ 96%]
+tests/test_system.py::test_slots_round_up_to_google_calendar_second_precision PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../../../../../../opt/anaconda3/lib/python3.12/site-packages/pgmpy/estimators/__init__.py:4
+  /opt/anaconda3/lib/python3.12/site-packages/pgmpy/estimators/__init__.py:4: FutureWarning: `pgmpy.estimators.StructureScore` is deprecated and will be removed in v1.3.0. Use `pgmpy.structure_score` instead.
+    from .StructureScore import (
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 25 passed, 1 warning in 3.91s =========================

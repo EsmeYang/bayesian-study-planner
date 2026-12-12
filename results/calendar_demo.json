@@ -1,0 +1,71 @@
+{
+  "Struggling student": {
+    "action": "Intensive Study",
+    "event": {
+      "id": "ce902032e2b16ff76f28182a5730c55454686b95c528e954195ee3d77b76455f",
+      "summary": "BayesStudy - Demo exam - Intensive Study",
+      "description": "Study session for the 2026-12-15 exam.",
+      "start": {
+        "dateTime": "2026-12-12T12:00:00-08:00"
+      },
+      "end": {
+        "dateTime": "2026-12-12T17:00:00-08:00"
+      },
+      "transparency": "opaque"
+    },
+    "mock_inserts": 1
+  },
+  "Struggling student / fragmented day": {
+    "action": "Light Review",
+    "event": {
+      "id": "ce902032e2b16ff76f28182a5730c55454686b95c528e954195ee3d77b76455f",
+      "summary": "BayesStudy - Demo exam - Light Review",
+      "description": "Study session for the 2026-12-15 exam.",
+      "start": {
+        "dateTime": "2026-12-12T09:15:00-08:00"
+      },
+      "end": {
+        "dateTime": "2026-12-12T10:15:00-08:00"
+      },
+      "transparency": "opaque"
+    },
+    "mock_inserts": 1
+  },
+  "Intermediate student": {
+    "action": "Light Review",
+    "event": {
+      "id": "51cc74282de229b2faa3ecacf41e539492fbdf460b3afae1e1937e8a4796b360",
+      "summary": "BayesStudy - Demo exam - Light Review",
+      "description": "Study session for the 2026-12-26 exam.",
+      "start": {
+        "dateTime": "2026-12-12T12:00:00-08:00"
+      },
+      "end": {
+        "dateTime": "2026-12-12T13:00:00-08:00"
+      },
+      "transparency": "opaque"
+    },
+    "mock_inserts": 1
+  },
+  "Advanced student": {
+    "action": "Rest Day",
+    "event": null,
+    "mock_inserts": 0
+  },
+  "Difficulty-only: all hard": {
+    "action": "Intensive Study",
+    "event": {
+      "id": "51cc74282de229b2faa3ecacf41e539492fbdf460b3afae1e1937e8a4796b360",
+      "summary": "BayesStudy - Demo exam - Intensive Study",
+      "description": "Study session for the 2026-12-26 exam.",
+      "start": {
+        "dateTime": "2026-12-12T12:00:00-08:00"
+      },
+      "end": {
+        "dateTime": "2026-12-12T17:00:00-08:00"
+      },
+      "transparency": "opaque"
+    },
+    "mock_inserts": 1
+  }
+}
